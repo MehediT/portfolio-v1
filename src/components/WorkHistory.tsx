@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface WorkProject {
   title: string;
@@ -81,7 +81,39 @@ const workEntries: WorkEntry[] = [
 ];
 
 export default function WorkHistory() {
-  const [expandedIndex, setExpandedIndex] = useState(0);
+  const [expandedIndices, setExpandedIndices] = useState<Set<number>>(new Set());
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+
+    itemRefs.current.forEach((el, index) => {
+      if (!el) return;
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          setExpandedIndices((prev) => {
+            const next = new Set(prev);
+            if (entry.isIntersecting) {
+              next.add(index);
+            } else {
+              next.delete(index);
+            }
+            return next;
+          });
+        },
+        {
+          rootMargin: "-30% 0px -30% 0px",
+          threshold: 0,
+        }
+      );
+
+      observer.observe(el);
+      observers.push(observer);
+    });
+
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
 
   return (
     <section id="work" className="py-24 max-w-[1024px] mx-auto px-6 relative z-10">
@@ -93,19 +125,16 @@ export default function WorkHistory() {
 
       <div className="space-y-5">
         {workEntries.map((entry, index) => {
-          const isExpanded = expandedIndex === index;
-          const hasDetails = entry.projects && entry.projects.length > 0;
+          const isExpanded = expandedIndices.has(index);
+          const hasDetails = !!(entry.projects && entry.projects.length > 0);
 
           return (
             <div
               key={index}
-              className={`bg-surface border border-border rounded-[28px] overflow-hidden shadow-soft transition-all duration-300 ${
-                hasDetails ? "cursor-pointer" : ""
-              }`}
-              onClick={() => hasDetails && setExpandedIndex(isExpanded ? -1 : index)}
+              ref={(el) => { itemRefs.current[index] = el; }}
+              className="bg-surface border border-border rounded-[28px] overflow-hidden shadow-soft w-full"
             >
-              {/* Header */}
-              <div className="p-6 md:p-8 flex items-start gap-5">
+              <div className="p-6 md:p-8 flex items-start gap-5 min-h-[88px]">
                 <div className="flex-shrink-0 mt-2">
                   <div
                     className={`w-3.5 h-3.5 rounded-full relative ${
@@ -140,7 +169,7 @@ export default function WorkHistory() {
                   {hasDetails && (
                     <div className="w-10 h-10 flex items-center justify-center text-muted flex-shrink-0">
                       <svg
-                        className={`w-4 h-4 transition-transform ${
+                        className={`w-4 h-4 transition-transform duration-500 ${
                           isExpanded ? "rotate-180" : ""
                         }`}
                         fill="none"
@@ -159,55 +188,60 @@ export default function WorkHistory() {
                 </div>
               </div>
 
-              {/* Expanded content */}
-              {isExpanded && hasDetails && (
-                <div className="px-6 md:px-8 pb-8 pl-[60px] md:pl-[68px]">
-                  {entry.description && (
-                    <p className="text-[15.5px] text-muted leading-relaxed mb-8 max-w-3xl">
-                      {entry.description}
-                    </p>
-                  )}
-
-                  {entry.projects && (
-                    <div className="grid sm:grid-cols-1 gap-5 mb-8">
-                      {entry.projects.map((project) => (
-                        <div
-                          key={project.title}
-                          className="p-6 rounded-2xl bg-background border border-border hover:bg-white hover:shadow-sm transition-all"
-                        >
-                          <h4 className="font-bold text-primary text-[15px] mb-1">
-                            {project.title}
-                          </h4>
-                          <p className="text-[10px] font-bold text-muted uppercase tracking-[0.1em] mb-4">
-                            {project.subtitle}
-                          </p>
-                          <ul className="text-[14px] text-muted space-y-2 list-disc list-outside ml-4 marker:text-gray-400">
-                            {project.bullets.map((bullet, i) => (
-                              <li key={i}>{bullet}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {entry.techStack && (
-                    <div>
-                      <p className="text-[10px] font-bold text-muted uppercase tracking-[0.1em] mb-3">
-                        Tech Stack
+              {hasDetails && (
+                <div
+                  className={`overflow-hidden transition-all duration-500 ease-in-out ${
+                    isExpanded ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="px-6 md:px-8 pb-8 pl-[60px] md:pl-[68px]">
+                    {entry.description && (
+                      <p className="text-[15.5px] text-muted leading-relaxed mb-8 max-w-3xl">
+                        {entry.description}
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        {entry.techStack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1.5 rounded border border-border bg-surface shadow-sm text-[11px] font-medium text-muted"
+                    )}
+
+                    {entry.projects && (
+                      <div className="grid sm:grid-cols-1 gap-5 mb-8">
+                        {entry.projects.map((project) => (
+                          <div
+                            key={project.title}
+                            className="p-6 rounded-2xl bg-background border border-border hover:bg-white hover:shadow-sm transition-all"
                           >
-                            {tech}
-                          </span>
+                            <h4 className="font-bold text-primary text-[15px] mb-1">
+                              {project.title}
+                            </h4>
+                            <p className="text-[10px] font-bold text-muted uppercase tracking-[0.1em] mb-4">
+                              {project.subtitle}
+                            </p>
+                            <ul className="text-[14px] text-muted space-y-2 list-disc list-outside ml-4 marker:text-gray-400">
+                              {project.bullets.map((bullet, i) => (
+                                <li key={i}>{bullet}</li>
+                              ))}
+                            </ul>
+                          </div>
                         ))}
                       </div>
-                    </div>
-                  )}
+                    )}
+
+                    {entry.techStack && (
+                      <div>
+                        <p className="text-[10px] font-bold text-muted uppercase tracking-[0.1em] mb-3">
+                          Tech Stack
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {entry.techStack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2.5 py-1.5 rounded border border-border bg-surface shadow-sm text-[11px] font-medium text-muted"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
