@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import Expertise from "@/components/Expertise";
 import WorkHistory from "@/components/WorkHistory";
 import Projects from "@/components/Projects";
+import Services from "@/components/Services";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
         <Expertise />
         <WorkHistory />
         <Projects />
+        <Services />
       </main>
     </>
   );
