@@ -1,7 +1,12 @@
+import Navbar from "@/components/Navbar";
+
 export default function Home() {
   return (
-    <main className="flex-grow flex flex-col">
-      {/* Sections will be added here */}
-    </main>
+    <>
+      <Navbar />
+      <main className="flex-grow flex flex-col">
+        {/* Sections will be added here */}
+      </main>
+    </>
   );
 }
