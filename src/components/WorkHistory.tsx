@@ -95,9 +95,16 @@ export default function WorkHistory() {
           setExpandedIndices((prev) => {
             const next = new Set(prev);
             if (entry.isIntersecting) {
+              // Card entered the center zone → open
               next.add(index);
             } else {
-              next.delete(index);
+              // Card left the zone — only close if it exited downward
+              // (card is still below viewport, i.e. not yet visited)
+              const exitedFromTop =
+                entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
+              if (!exitedFromTop) {
+                next.delete(index);
+              }
             }
             return next;
           });
