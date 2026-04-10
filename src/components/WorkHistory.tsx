@@ -44,6 +44,13 @@ const workEntries: WorkEntry[] = [
     techStack: ["Kotlin", "Jetpack Compose", "Room", "Hilt", "Retrofit"],
   },
   {
+    role: "Engineering Degree",
+    company: "EFREI Paris",
+    period: "2024 — Present",
+    location: "Software & Information Systems",
+    projectCount: "",
+  },
+  {
     role: "Full Stack Developer",
     company: "MetaLine",
     period: "Sep 2022 — Sep 2024",
@@ -63,13 +70,6 @@ const workEntries: WorkEntry[] = [
       },
     ],
     techStack: ["C#", "Blazor", "JavaScript", "SQL Server"],
-  },
-  {
-    role: "Engineering Degree",
-    company: "EFREI Paris",
-    period: "2024 — Present",
-    location: "Software & Information Systems",
-    projectCount: "",
   },
   {
     role: "Bachelor's Degree",
